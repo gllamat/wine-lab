@@ -1,0 +1,54 @@
+{
+ "default": "roberta-v1",
+ "models": [
+  {
+   "id": "roberta-v1",
+   "name": "RoBERTa student (first export)",
+   "note": "The current export. A retrained version is expected.",
+   "base": "roberta-base",
+   "params": 124870180,
+   "file_mb": 500,
+   "int8_mb_estimate": 125,
+   "layers": 12,
+   "width": 768,
+   "heads": 12,
+   "vocab": 50265,
+   "max_len": 128,
+   "n_binary": 216,
+   "n_level_questions": 15,
+   "n_level_outputs": 76,
+   "scores": {
+    "val": {
+     "auc": 0.9854,
+     "questions": 203,
+     "notes": 3654,
+     "exact": 0.8768,
+     "within_one": 0.9598
+    },
+    "test": {
+     "auc": 0.9868,
+     "questions": 204,
+     "notes": 3514,
+     "exact": 0.8814,
+     "within_one": 0.9615
+    }
+   },
+   "baseline": {
+    "val": {
+     "auc": 0.9875,
+     "questions": 203,
+     "notes": 3654,
+     "exact": 0.8209,
+     "within_one": 0.9019
+    },
+    "test": {
+     "auc": 0.9881,
+     "questions": 204,
+     "notes": 3514,
+     "exact": 0.8254,
+     "within_one": 0.9055
+    }
+   }
+  }
+ ]
+}

@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Distillation · Wine Lab</title>
+<style>
+:root{--bg:#fff;--panel:#fff;--soft:#f5f5f5;--band:#e7e7e7;--ink:#313131;--muted:#6b6b6b;--line:#dcdcdc;--accent:#009999;--accent-d:#007878;--accent2:#808005;--link:#2375ae;--spirit:#b7791f}
+:root[data-theme="dark"]{--bg:#111617;--panel:#182021;--soft:#1d2627;--band:#1d2627;--ink:#e9eeee;--muted:#9ba8a8;--line:#2b3638;--accent:#19b3b3;--accent-d:#009999;--accent2:#bdbd05;--link:#6fb3e0;--spirit:#e0a84a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 'PT Sans',system-ui,sans-serif}
+</style>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+main{display:block;max-width:960px;margin:0 auto;padding:20px 16px}
+main section{display:block;margin-bottom:36px}
+h2{font-size:23px;margin:0 0 8px}h3{font-size:17px;margin:20px 0 6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:10px 0}
+.note{color:var(--muted);font-size:14px}
+.chip{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:5px 13px;font:inherit;font-size:14px;cursor:pointer;margin:0 4px 6px 0}
+.chip.on{background:var(--accent-d);border-color:var(--accent-d);color:#fff}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}}
+.two h4{margin:0 0 4px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+#still{width:100%;max-width:640px;height:auto;display:block;margin:0 auto}
+#still .l{fill:none;stroke:var(--muted);stroke-width:2.5}#still text{fill:var(--ink);font:13px 'PT Sans',system-ui,sans-serif}
+#still g[data-s]{cursor:pointer;opacity:.5}#still g[data-s].on{opacity:1}#still g[data-s].on .l{stroke:var(--spirit);stroke-width:3.5}
+.tok{display:inline-block;margin:2px;padding:2px 7px;border:1px solid var(--line);border-radius:6px;font-size:14px;text-align:center;line-height:1.25}
+.tok small{display:block;color:var(--muted);font-size:10px}
+.flow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}.flow span{border:1px solid var(--line);border-radius:8px;padding:6px 10px;background:var(--soft)}.flow i{color:var(--muted);font-style:normal}
+.dr{display:grid;grid-template-columns:minmax(110px,170px) 1fr 44px;gap:8px;align-items:center;width:100%;background:none;border:0;border-radius:6px;color:var(--ink);font:inherit;font-size:14px;padding:3px 6px;text-align:left}
+button.dr{cursor:pointer}button.dr:hover,.dr.on{background:var(--soft)}.dr.off{opacity:.4}
+.bar{height:9px;border-radius:5px;background:var(--line);position:relative}.bar b{position:absolute;left:0;top:0;bottom:0;border-radius:5px;background:var(--accent)}
+.bar u{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--ink)}
+.lvq{margin:0 0 10px;font-size:14px}.lvq .opts{display:flex;flex-wrap:wrap;gap:2px;margin-top:3px}
+.lvq .o{flex:1 0 auto;text-align:center;font-size:11px;border-radius:4px;padding:3px 1px;border:1px solid var(--line);overflow:hidden}
+.unsure{color:var(--accent2);font-weight:700}
+input[type=range]{width:220px;max-width:100%;vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
+.scroll{overflow-x:auto}
+pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;font-size:13px}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://lamatuk.com" target="_blank" rel="noopener" title="Lamat UK"><img src="assets/lamat-logo.png" alt="Lamat logo" width="44" height="44"><span class="bn">LAMAT</span></a><div class="prod"><b>Wine Lab</b><span>Distillation: from the still to the model</span></div><a href="index.html" style="margin-left:auto">← Back to Wine Lab</a><button id="theme" class="themebtn">theme</button></header>
+<main>
+
+<section>
+<h2>Two kinds of distillation</h2>
+<p>A distiller heats wine and keeps a smaller, stronger part of it: brandy. In machine learning, <b>distillation</b> means training a small model (the <b>student</b>) to give the same answers as a large one (the <b>teacher</b>). Both turn something big into something you can carry. They work very differently, and the differences teach as much as the likeness.</p>
+<p>Our teacher is <b>Jev</b> (TypeSafe). It read critics' tasting notes and answered the same 231 questions about each: is there vanilla on the nose, how high is the tannin, and so on. The student learned to copy those answers.</p>
+</section>
+
+<section>
+<h2>Follow the still</h2>
+<p class="note">Choose a step, in the drawing or with the buttons. The drawing is a simplified pot still.</p>
+<svg id="still" viewBox="0 0 640 270" role="img" aria-label="Simplified pot still: wine, heat, vapour, condenser, cuts and cask">
+  <g data-s="0"><path class="l" d="M60 130 Q40 215 95 220 L150 220 Q205 215 185 130 Q165 105 122 105 Q80 105 60 130Z"/><path class="l" d="M55 170 Q75 162 95 170 T135 170 T190 170"/><text x="95" y="198">wine</text></g>
+  <g data-s="1"><path class="l" d="M85 252 q-10 -14 4 -24 q0 12 10 14 q-2 -12 10 -18 q-3 14 8 28 M130 252 q-10 -14 4 -24 q0 12 10 14 q-2 -12 10 -18 q-3 14 8 28"/><text x="185" y="250">heat</text></g>
+  <g data-s="2"><path class="l" d="M110 105 Q105 45 150 40 Q200 40 215 62 L300 82"/><text x="170" y="30">vapour</text></g>
+  <g data-s="3"><path class="l" d="M300 55 H390 V195 H300 Z"/><path class="l" d="M300 82 C380 90 310 112 345 120 C390 128 305 148 345 156 C385 164 330 178 390 182 L430 188"/><text x="308" y="45">condenser</text></g>
+  <g data-s="4"><path class="l" d="M418 205 h30 v35 h-30z M462 205 h30 v35 h-30z M506 205 h30 v35 h-30z"/><path class="l" d="M430 188 L477 205"/><text x="416" y="258">heads · hearts · tails</text></g>
+  <g data-s="5"><path class="l" d="M520 92 q40 -18 80 0 q14 30 0 62 q-40 18 -80 0 q-14 -32 0 -62z M514 110 h92 M514 136 h92"/><path class="l" d="M490 205 L525 160"/><text x="518" y="68">cask and tasting</text></g>
+</svg>
+<div id="stepbtns" style="text-align:center"></div>
+<div class="panel"><div class="two"><div><h4>In the distillery</h4><div id="stepA"></div></div><div><h4>In our model</h4><div id="stepB"></div></div></div></div>
+<h3>Where the comparison breaks</h3>
+<ul>
+<li>A still <b>concentrates</b> what is already in the wine. Our student starts as a separate, general language model and <b>learns to imitate</b>. Nothing is extracted from inside the teacher.</li>
+<li>Distilling uses up the wine. The teacher is left unchanged.</li>
+<li>A spirit is stronger than its wine. A student is not "stronger" than its teacher: it can repeat the teacher's mistakes and add its own. Our scores measure <b>agreement with Jev</b>, not truth.</li>
+<li>"Heads" is a false friend. A distiller discards the heads. A model <b>needs</b> its heads: they are the layers that give the answers.</li>
+</ul>
+</section>
+
+<section>
+<h2>Inside our distilled model</h2>
+<div id="modelpick"></div>
+<p class="note" id="modelnote"></p>
+<div class="flow" id="flow"></div>
+<h3>1. Choose a note</h3>
+<p class="note">We wrote these notes for the page. The answers were computed beforehand by the model above; nothing is typed or run live yet.</p>
+<div id="expick"></div>
+<div class="panel" id="notetext"></div>
+<p class="unsure" id="lesson" role="status"></p>
+<h3>2. The note becomes tokens</h3>
+<p class="note">The model does not read words. A fixed rulebook cuts the text into pieces and gives each a number. <code>·</code> marks the start and end markers. Pick a descriptor below to see which pieces pushed it up (green) or down (red).</p>
+<div class="panel" id="tokens"></div>
+<h3>3. One body, two heads</h3>
+<p class="note">The body turns each token into a list of numbers that depends on its neighbours. These are averaged into one summary, which both heads read.</p>
+<div class="panel">
+  <b>Head A: descriptors (yes or no, each with a probability)</b>
+  <div style="margin:6px 0"><label>Threshold <input type="range" id="thr" min="-0.4" max="0.4" step="0.01" value="0"></label> <span id="thrtxt" class="note"></span></div>
+  <p class="note">The black mark is each descriptor's own cut-off, chosen on validation notes. Faded rows fall below it. Move the slider to be stricter or looser.</p>
+  <div id="desc"></div>
+</div>
+<div class="panel">
+  <b>Head B: levels (one choice per question, adding to 100%)</b>
+  <p class="note">The model always spreads 100% over the options, even when the note says little. Below 50% we call it <span class="unsure">unsure</span>. Try "Very little to go on".</p>
+  <div class="two" id="levels"></div>
+</div>
+</section>
+
+<section>
+<h2>How good is it? The tasting</h2>
+<p>Scored on notes from wineries the model never trained on, next to a simple <b>word-counting</b> method that learned from the same notes.</p>
+<div class="panel scroll" id="scores"></div>
+<p class="note"><b>AUC</b>: the chance that a note with the descriptor is ranked above one without it (1 is perfect, 0.5 is guessing). <b>Level exact</b>: same level as Jev. <b>Within one</b>: no more than one step away.</p>
+<div id="verdict"></div>
+</section>
+
+<section>
+<h2>Size: will it travel?</h2>
+<div class="panel scroll" id="sizes"></div>
+<p class="note">The compressed (8-bit) size is an estimate of about one byte per number; it has not been built or tested. This page loads only a small file of saved answers, not the model.</p>
+</section>
+
+<footer class="note">
+A free, <b>non-commercial</b> teaching project by Lamat UK. Unofficial: not affiliated with or endorsed by WSET, TypeSafe or Wine Enthusiast. The student was trained on Wine Enthusiast notes (via Kaggle, CC BY-NC-SA 4.0); no review text is shown here.
+</footer>
+</main>
+<script src="distill.js"></script>
+</body>
+</html>
