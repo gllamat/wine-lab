@@ -39,6 +39,10 @@ input[type=range]{width:220px;max-width:100%;vertical-align:middle}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:6px;text-align:left}
 .scroll{overflow-x:auto}
 pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;font-size:13px}
+.rects{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end}.mx{text-align:center;font-size:12px;line-height:1.3}.mx svg{display:block;margin:0 auto 4px}
+.vec{display:flex;gap:1px;align-items:center;margin:2px 0;font-size:12px;white-space:nowrap}.vec>span{width:92px;flex:none;overflow:hidden;text-overflow:ellipsis}.vec i{width:30px;flex:none;text-align:center;font-style:normal;font-size:10px;padding:2px 0;border-radius:2px;color:var(--ink)}
+.mg{display:flex;flex-wrap:wrap;gap:3px;margin:4px 0;align-items:center}.mg i{font-style:normal;border:1px solid var(--line);border-radius:5px;padding:3px 7px;font-family:ui-monospace,monospace}.mg i.new{background:rgba(0,153,153,.25);border-color:var(--accent)}
+.fnw{color:#c2255c;font-weight:700}:root[data-theme="dark"] .fnw{color:#f06595}#math select{max-width:100%}code.eq{display:inline-block;background:var(--soft);border-radius:6px;padding:4px 8px;margin:4px 0;white-space:normal}
 </style>
 </head>
 <body>
@@ -52,20 +56,22 @@ pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;font-s
 </section>
 
 <section>
-<h2>Follow the still</h2>
-<p class="note">Choose a step, in the drawing or with the buttons. The drawing is a simplified pot still.</p>
-<svg id="still" viewBox="0 0 640 270" role="img" aria-label="Simplified pot still: wine, heat, vapour, condenser, cuts and cask">
-  <g data-s="0"><path class="l" d="M60 130 Q40 215 95 220 L150 220 Q205 215 185 130 Q165 105 122 105 Q80 105 60 130Z"/><path class="l" d="M55 170 Q75 162 95 170 T135 170 T190 170"/><text x="95" y="198">wine</text></g>
-  <g data-s="1"><path class="l" d="M85 252 q-10 -14 4 -24 q0 12 10 14 q-2 -12 10 -18 q-3 14 8 28 M130 252 q-10 -14 4 -24 q0 12 10 14 q-2 -12 10 -18 q-3 14 8 28"/><text x="185" y="250">heat</text></g>
-  <g data-s="2"><path class="l" d="M110 105 Q105 45 150 40 Q200 40 215 62 L300 82"/><text x="170" y="30">vapour</text></g>
-  <g data-s="3"><path class="l" d="M300 55 H390 V195 H300 Z"/><path class="l" d="M300 82 C380 90 310 112 345 120 C390 128 305 148 345 156 C385 164 330 178 390 182 L430 188"/><text x="308" y="45">condenser</text></g>
-  <g data-s="4"><path class="l" d="M418 205 h30 v35 h-30z M462 205 h30 v35 h-30z M506 205 h30 v35 h-30z"/><path class="l" d="M430 188 L477 205"/><text x="416" y="258">heads · hearts · tails</text></g>
-  <g data-s="5"><path class="l" d="M520 92 q40 -18 80 0 q14 30 0 62 q-40 18 -80 0 q-14 -32 0 -62z M514 110 h92 M514 136 h92"/><path class="l" d="M490 205 L525 160"/><text x="518" y="68">cask and tasting</text></g>
+<h2>From grape to small bottle</h2>
+<p class="note">Six stages, in the cellar and in the model. Choose one, then follow its link down to the real numbers.</p>
+<svg id="still" viewBox="0 0 660 190" role="img" aria-label="Six stages: grapes, crusher, fermentation vat, column still with plates, spirit receiver, small bottle">
+  <g data-s="0"><path class="l" d="M40 70 a9 9 0 1 0 .1 0 M59 70 a9 9 0 1 0 .1 0 M78 70 a9 9 0 1 0 .1 0 M49 87 a9 9 0 1 0 .1 0 M69 87 a9 9 0 1 0 .1 0 M59 104 a9 9 0 1 0 .1 0 M59 70 V50 q8 -10 18 -8"/><text x="59" y="160">grapes</text></g>
+  <g data-s="1"><path class="l" d="M135 55 H205 L190 95 H150 Z M152 108 a11 11 0 1 0 .1 0 M188 108 a11 11 0 1 0 .1 0 M158 140 h4 M170 146 h4 M182 138 h4"/><text x="170" y="175">crusher</text></g>
+  <g data-s="2"><path class="l" d="M248 60 H312 L306 140 H254 Z M250 78 H310 M266 120 a4 4 0 1 0 .1 0 M284 102 a3 3 0 1 0 .1 0 M292 126 a5 5 0 1 0 .1 0"/><text x="280" y="160">vat</text></g>
+  <g data-s="3"><path class="l" d="M365 22 H405 V148 H365 Z M365 40 h30 M375 58 h30 M365 76 h30 M375 94 h30 M365 112 h30 M375 130 h30"/><text x="385" y="175">column and plates</text></g>
+  <g data-s="4"><path class="l" d="M455 80 H525 V140 H455 Z M455 100 H525 M478 100 V140 M502 100 V140"/><text x="490" y="160">the cuts</text></g>
+  <g data-s="5"><path class="l" d="M590 60 h18 v18 q14 8 14 24 v38 h-46 v-38 q0 -16 14 -24 Z M590 60 v-10 h18 v10"/><text x="585" y="160">small bottle</text></g>
+  <path class="l" d="M92 88 H128 M212 88 H242 M318 88 H358 M412 88 H448 M532 105 H566" stroke-dasharray="3 5"/>
 </svg>
 <div id="stepbtns" style="text-align:center"></div>
-<div class="panel"><div class="two"><div><h4>In the distillery</h4><div id="stepA"></div></div><div><h4>In our model</h4><div id="stepB"></div></div></div></div>
+<div class="panel"><div class="two"><div><h4>In the cellar</h4><div id="stepA"></div></div><div><h4>In our model</h4><div id="stepB"></div></div></div><p style="margin:10px 0 0"><a id="stepgo" href="#m-tok">See the numbers ↓</a></p></div>
 <h3>Where the comparison breaks</h3>
 <ul>
+<li>Plates <b>concentrate</b> what is already in the liquid. Layers instead re-mix information between words.</li>
 <li>A still <b>concentrates</b> what is already in the wine. Our student starts as a separate, general language model and <b>learns to imitate</b>. Nothing is extracted from inside the teacher.</li>
 <li>Distilling uses up the wine. The teacher is left unchanged.</li>
 <li>A spirit is stronger than its wine. A student is not "stronger" than its teacher: it can repeat the teacher's mistakes and add its own. Our scores measure <b>agreement with Jev</b>, not truth.</li>
@@ -75,6 +81,7 @@ pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;font-s
 
 <section>
 <h2>Inside our distilled model</h2>
+<p class="panel"><b><a href="model.html#words">Follow a word: words → numbers → words →</a></b><br><b><a href="model.html">See the whole model as a map of matrices →</a></b><br><span class="note">Every matrix, every layer, with the numbers for each example note.</span></p>
 <div id="modelpick"></div>
 <p class="note" id="modelnote"></p>
 <div class="flow" id="flow"></div>
@@ -101,6 +108,112 @@ pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;font-s
 </div>
 </section>
 
+<div id="math">
+<section id="m-tok">
+<h2>Crushing: how words become tokens</h2>
+<p class="note">Each word starts as single characters. The tokenizer then glues pairs together, always the pair highest in its fixed list, until no listed pair is left. <code>␣</code> means "a space came before". It uses the note chosen above.</p>
+<div id="wordpick"></div><div class="panel" id="merge"></div>
+</section>
+<section id="m-vec">
+<h2>The vat: how tokens become vectors</h2>
+<p class="note">A token's number is a <b>row number</b> in a huge table. Looking it up gives a list of numbers, the token's vector. A second table adds where the token sits. Pick a token.</p>
+<div id="tokpick"></div><div class="panel scroll" id="lookup"></div>
+</section>
+<section id="dict">
+<h2>The token dictionary</h2>
+<p class="note">These facts and examples are for our RoBERTa student. Other models use other lists.</p>
+<h3>Why the word table is so large</h3>
+<p>It has one row for <b>every token in the model's list</b>, not only those in your note: <b>50,265</b> rows of 768 numbers, about 38.6 million weights, nearly a third of the model. A short note uses only a few dozen rows. The table is the dictionary; the note is one sentence looked up in it.</p>
+<h3>How a token gets its row number</h3>
+<p>Nothing is calculated. The number is the token's <b>place in a fixed list</b> that came with RoBERTa. The list was built by gluing together, again and again, the most frequent neighbouring pieces in a lot of English text (byte-pair encoding). Common tokens tend to have low numbers.</p>
+<div class="panel scroll"><table><tr><th>Token</th><td><code>&lt;s&gt;</code> start</td><td><code>.</code></td><td><code>the</code></td><td><code>black</code></td><td><code>cherry</code></td><td><code>vanilla</code></td></tr><tr><th>Row</th><td>0</td><td>4</td><td>5</td><td>909</td><td>20,075</td><td>21,857</td></tr></table></div>
+<p>The <b>position table</b> is simple counting: row = the token's place in the note + 2 (the start marker is row 2). It has 514 rows; our student reads at most 128 tokens.</p>
+
+<h3>What about a word that is not in the list?</h3>
+<p>It is cut into smaller pieces that <b>are</b> in the list. The list includes all 256 possible <b>bytes</b> (the units text is stored in), so nothing is ever impossible to write.</p>
+<div class="panel scroll"><table><tr><th>Typed (after a space)</th><th>Tokens</th></tr>
+<tr><td>Xinomavro</td><td><code>Xin</code> <code>om</code> <code>av</code> <code>ro</code></td></tr>
+<tr><td>Gewürztraminer</td><td><code>G</code> <code>ew</code> <code>ür</code> <code>z</code> <code>t</code> <code>ram</code> <code>iner</code></td></tr>
+<tr><td>petrichor</td><td><code>pet</code> <code>rich</code> <code>or</code></td></tr>
+<tr><td>qzxvk</td><td><code>q</code> <code>zx</code> <code>v</code> <code>k</code></td></tr>
+<tr><td>🍷</td><td>three fragments of its raw bytes</td></tr></table></div>
+<p>Being able to <b>read</b> a new word is not the same as <b>knowing</b> it: the model has to work the meaning out from the pieces and the words around them.</p>
+
+<h3>Why chatbots could not count the r's in “strawberry”</h3>
+<div class="panel scroll"><table><tr><th>Typed</th><th>Tokens</th><th>What the model receives</th></tr>
+<tr><td>“ strawberry” (after a space)</td><td><code>strawberry</code></td><td>30559</td></tr>
+<tr><td>“strawberry” (at the start)</td><td><code>st</code> <code>raw</code> <code>berry</code></td><td>620, 9056, 8132</td></tr>
+<tr><td>“ Strawberry”</td><td><code>Strawberry</code></td><td>37076</td></tr>
+<tr><td>“ STRAWBERRY”</td><td><code>ST</code> <code>RAW</code> <code>BER</code> <code>RY</code></td><td>4062, 36880, 11126, 16802</td></tr></table></div>
+<p>The model does not receive s-t-r-a-w-b-e-r-r-y. It may receive just <b>30559</b>, and there are no letters inside a number. It can only know the spelling if it picked it up indirectly in training, and then it still has to count. It is like being asked how many r's are in word number 30559 of a dictionary you cannot open.</p>
+<p class="note">This is a major reason, not necessarily the only one. Chatbots use different lists from ours, with the same effect. Our student does not count anything.</p>
+
+<h3>Where do the vector numbers come from?</h3>
+<p>No formula gives them. They are <b>weights, learned by training</b>, like every other matrix in the model.</p>
+<ol>
+<li>All weights, including the word table, started as random numbers.</li>
+<li>RoBERTa's makers showed it over 160 GB of English text (books, Wikipedia, news, web pages), hiding about 15% of the tokens.</li>
+<li>The model guessed the hidden tokens.</li>
+<li>Each wrong guess nudged the numbers a little in the direction that reduces the error.</li>
+</ol>
+<p>In “a glass of red ___”, a good guess needs “wine” to be likely. Tokens used in similar surroundings tend to end up with similar rows. <span class="note">Training details: <a href="https://arxiv.org/abs/1907.11692" target="_blank" rel="noopener">the RoBERTa paper</a>.</span></p>
+<h3>Can fine-tuning change them?</h3>
+<p><b>Yes.</b> Our distillation started from those learned numbers and trained the <b>whole</b> body, word table included, so that the student's answers match Jev's. So the row for “black” is no longer exactly the one RoBERTa started with.</p>
+<ul>
+<li>Rows are adjusted for tokens that appear in the training notes. Rows for tokens never seen there hardly change.</li>
+<li>The row <b>numbers</b> and the list itself do not change: only the values inside the rows.</li>
+<li>Some methods deliberately keep the body frozen (only the heads learn), or add small adapters (LoRA). Then the table stays as it was.</li>
+</ul>
+<p class="note">We have not measured how far our rows moved from the starting model.</p>
+</section>
+<section id="m-mat">
+<h2>The plates: matrix calculations</h2>
+<p class="note">All the note's vectors are stacked into a matrix <code>X</code>, one row per token. A layer multiplies it by weight matrices. Each rectangle below is one of them; the coloured corner shows real weights (teal positive, amber negative).</p>
+<div class="panel scroll" id="rects"></div>
+<h3>One attention head, computed step by step</h3>
+<div class="panel scroll" id="attn"></div>
+<h3>From the last plate to one answer</h3>
+<div class="panel scroll" id="headcalc"></div>
+</section>
+<section id="nn">
+<h2>Where is the “neural network”?</h2>
+<p>Most of the work is <b>matrix arithmetic</b>: multiply and add. A few <b>functions</b> in between bend or rescale the numbers. The learned values are in the matrices; softmax and GELU have none of their own.</p>
+<div class="panel scroll"><table><tr><th>Step, in order</th><th>Kind</th><th>Learned weights?</th></tr>
+<tr><td>Look up rows of the word and position tables, add them</td><td>copy and add</td><td>yes: the tables</td></tr>
+<tr><td><span class="fnw">LayerNorm</span></td><td class="fnw">function: rescales each token's numbers</td><td>a few</td></tr>
+<tr><td>X × W_Q, X × W_K, X × W_V</td><td>matrix</td><td>yes</td></tr>
+<tr><td>Q × Kᵀ ÷ √64</td><td>matrix</td><td>no</td></tr>
+<tr><td><span class="fnw">Softmax</span> along each row</td><td class="fnw">function: scores become shares</td><td>no</td></tr>
+<tr><td>shares × V, then × W_O, add the input</td><td>matrix</td><td>W_O only</td></tr>
+<tr><td><span class="fnw">LayerNorm</span></td><td class="fnw">function</td><td>a few</td></tr>
+<tr><td>× W_1 + bias</td><td>matrix</td><td>yes</td></tr>
+<tr><td><span class="fnw">GELU</span> on every number</td><td class="fnw">function: the “activation”</td><td>no</td></tr>
+<tr><td>× W_2 + bias, add</td><td>matrix</td><td>yes</td></tr>
+<tr><td><span class="fnw">LayerNorm</span></td><td class="fnw">function</td><td>a few</td></tr>
+<tr><td>After 12 such layers: average the token rows</td><td>add and divide</td><td>no</td></tr>
+<tr><td>Head A: × weights + bias, then <span class="fnw">sigmoid</span></td><td>matrix, then <span class="fnw">function</span></td><td>yes, then no</td></tr>
+<tr><td>Head B: × weights + bias, then <span class="fnw">softmax</span> per question</td><td>matrix, then <span class="fnw">function</span></td><td>yes, then no</td></tr></table></div>
+<h3>One “neuron”</h3>
+<p>The textbook neuron is one column of a matrix followed by a function:</p>
+<p><code class="eq">output = <span class="fnw">GELU</span>( input₁×w₁ + input₂×w₂ + … + input₇₆₈×w₇₆₈ + bias )</code></p>
+<p>W_1 has 3,072 columns, so each layer's widening step is 3,072 such neurons working side by side. Without the functions, any stack of matrices would collapse into a single matrix, and depth would add nothing.</p>
+<p><a href="model.html">See each operation on the model map →</a> <span class="note">Functions are raspberry there too.</span></p>
+</section>
+<section id="m-dist">
+<h2>Distilling: how the student learns</h2>
+<p class="note">The student answers, compares with the teacher, and changes its weights a little. Below, <b>you</b> play the teacher: the value is your choice, not a saved Jev answer. The student's numbers are real.</p>
+<div class="panel" id="learn">
+  <div><label>Question <select id="lq"></select></label></div>
+  <div><label>Teacher says <input type="range" id="lt" min="0" max="1" step="0.01"></label> <b id="ltv"></b></div>
+  <div><label>Training steps on this note <input type="range" id="ls" min="0" max="2000" step="10" value="0"></label> <b id="lsv"></b></div>
+  <div class="scroll" id="lout"></div>
+</div>
+<h3>Into a smaller bottle</h3>
+<p class="note">A smaller student has the same plan with smaller rectangles and fewer layers. It learns from the <b>teacher's</b> answers, in the same way. Same scale for both.</p>
+<div class="panel scroll" id="small"></div>
+</section>
+</div>
+
 <section>
 <h2>How good is it? The tasting</h2>
 <p>Scored on notes from wineries the model never trained on, next to a simple <b>word-counting</b> method that learned from the same notes.</p>
@@ -115,10 +228,22 @@ pre{background:var(--soft);border-radius:8px;padding:10px;overflow-x:auto;font-s
 <p class="note">The compressed (8-bit) size is an estimate of about one byte per number; it has not been built or tested. This page loads only a small file of saved answers, not the model.</p>
 </section>
 
+<section id="next">
+<h2>What comes next</h2>
+<p>In this lesson we <b>assume Jev is right</b>: the student's job is only to copy it. Real work needs one more step, because no teacher is always right.</p>
+<ol>
+<li><b>Distil.</b> The student learns to copy Jev. <span class="note">This page.</span></li>
+<li><b>Verify.</b> A trained taster checks a sample of notes and marks where Jev is wrong. <span class="note">Not done yet.</span></li>
+<li><b>Improve.</b> The student is trained again with those corrections. Jev and the student are then compared on other human-checked notes, kept apart from training. <span class="note">Not done yet.</span></li>
+</ol>
+<p>Copying alone is unlikely to make a student better than its teacher. Human corrections give it something the teacher did not, so the result <b>might</b> beat Jev. Only that final comparison can show whether it does.</p>
+</section>
+
 <footer class="note">
 A free, <b>non-commercial</b> teaching project by Lamat UK. Unofficial: not affiliated with or endorsed by WSET, TypeSafe or Wine Enthusiast. The student was trained on Wine Enthusiast notes (via Kaggle, CC BY-NC-SA 4.0); no review text is shown here.
 </footer>
 </main>
+<script src="distill_math.js"></script>
 <script src="distill.js"></script>
 </body>
 </html>

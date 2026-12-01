@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inside the model · Wine Lab</title>
+<style>
+:root{--bg:#fff;--panel:#fff;--soft:#f5f5f5;--band:#e7e7e7;--ink:#313131;--muted:#6b6b6b;--line:#dcdcdc;--accent:#009999;--accent-d:#007878;--link:#2375ae}
+:root[data-theme="dark"]{--bg:#111617;--panel:#182021;--soft:#1d2627;--band:#1d2627;--ink:#e9eeee;--muted:#9ba8a8;--line:#2b3638;--accent:#19b3b3;--accent-d:#009999;--link:#6fb3e0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 'PT Sans',system-ui,sans-serif}
+</style>
+<link rel="icon" type="image/png" href="assets/favicon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap">
+<link rel="stylesheet" href="site.css">
+<style>
+#app{display:grid;grid-template-columns:340px minmax(0,1fr);height:calc(100vh - 116px);min-height:520px}
+#app[hidden]{display:none}
+#tabsv{display:flex;gap:8px;flex-wrap:wrap;padding:8px 12px;border-bottom:1px solid var(--line)}
+#journey{max-width:880px;margin:0 auto;padding:14px 14px 40px}
+.card3{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 16px}
+.card3 h3{margin:2px 0 6px;font-size:19px}.card3 h3 b{display:inline-block;width:27px;height:27px;border-radius:50%;background:var(--accent-d);color:#fff;text-align:center;font-size:15px;line-height:27px;margin-right:4px}
+.card3 h4{margin:12px 0 4px;font-size:15px}.down{text-align:center;color:var(--accent);font-size:24px;line-height:1.4}
+.tk{display:inline-block;margin:2px;padding:3px 9px;border:1px solid var(--line);border-radius:6px;background:var(--soft);color:var(--ink);font:inherit;font-size:14px;cursor:pointer}.tk.on{background:var(--accent-d);border-color:var(--accent-d);color:#fff}
+.mg{display:flex;flex-wrap:wrap;gap:3px;margin:3px 0;align-items:center}.mg i{font-style:normal;border:1px solid var(--line);border-radius:5px;padding:2px 7px;font-family:ui-monospace,monospace}
+.vec{display:flex;gap:2px;align-items:center;margin:3px 0;white-space:nowrap;font-size:13px}.vec>span{width:140px;flex:none}.vec i{width:46px;flex:none;text-align:center;font-style:normal;font-size:12px;padding:3px 0;border-radius:3px}.vec em{color:var(--muted);font-size:12px;margin-left:4px}
+.hbar{display:grid;grid-template-columns:minmax(70px,170px) 1fr 42px;gap:8px;align-items:center;font-size:13px;margin:2px 0}.hbar s{height:9px;background:var(--line);border-radius:5px;overflow:hidden;text-decoration:none}.hbar b{display:block;height:100%;background:var(--accent)}
+.calc th{text-align:left;font-weight:400;white-space:nowrap;border-bottom:1px solid var(--line)}.calc td{text-align:right;font-family:ui-monospace,monospace}
+.big{font-size:20px}.scroll{overflow-x:auto}.note{color:var(--muted);font-size:13px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}@media(max-width:640px){.two{grid-template-columns:minmax(0,1fr)}.vec>span{width:96px;white-space:normal}}
+#jnote{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px;max-width:100%}
+#side{border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+#chapnav{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line)}
+#text{overflow:auto;padding:4px 14px 14px;flex:1}#text h2{font-size:20px;margin:10px 0 6px}
+#toc{display:flex;flex-direction:column;gap:3px;margin:12px 0 0;border-top:1px solid var(--line);padding-top:10px}
+#toc button{text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:13px;padding:3px 9px;cursor:pointer}
+#toc button.on{background:var(--accent-d);border-color:var(--accent-d);color:#fff}
+.b{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;font:inherit;font-size:14px;padding:4px 11px;cursor:pointer}
+.b.on,.b.pri{background:var(--accent-d);border-color:var(--accent-d);color:#fff}.b:disabled{opacity:.4;cursor:default}
+#stage{position:relative;min-width:0;min-height:0;background:var(--soft);overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}canvas:active{cursor:grabbing}
+.over{position:absolute;display:flex;flex-wrap:wrap;gap:6px;align-items:center;z-index:1;font-size:13px}
+#top{left:10px;top:10px;right:10px}#views{right:10px;bottom:10px}
+.over select{font:inherit;font-size:13px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:4px;max-width:100%}
+#tip{position:absolute;display:none;pointer-events:none;z-index:2;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px;max-width:270px;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+.key{border:1.5px solid var(--accent);background:var(--bg);color:var(--ink);border-radius:999px;padding:1px 9px}.fnk{background:#c2255c;border-color:#c2255c;color:#fff}
+#info{left:10px;bottom:10px;max-width:50%;color:var(--muted)}
+.toks span{display:inline-block;border:1px solid var(--line);border-radius:5px;padding:1px 6px;margin:2px;font-size:13px;background:var(--soft)}
+.dim{color:var(--muted);font-size:13px}code{background:var(--soft);border-radius:4px;padding:1px 4px}
+table{border-collapse:collapse;width:100%;font-size:13px}#text h3{font-size:15px;margin:14px 0 4px}.ax th{text-align:left;border-bottom:2px solid var(--line);padding:3px}.ax td{vertical-align:top}.ops{padding-left:20px;margin:4px 0}.ops li{margin:3px 0}.ops li.fn,.fnc{color:#c2255c}:root[data-theme="dark"] .ops li.fn,:root[data-theme="dark"] .fnc{color:#f06595}.eg{border-left:3px solid #c2255c;padding:2px 8px;background:var(--soft)}td{border-bottom:1px solid var(--line);padding:3px}
+@media(max-width:760px){#app{grid-template-columns:minmax(0,1fr);grid-template-rows:62vh auto;height:auto}#stage{order:-1}#side{border-right:0}#info{display:none}}
+</style>
+</head>
+<body>
+<header><a class="brand" href="https://lamatuk.com" target="_blank" rel="noopener" title="Lamat UK"><img src="assets/lamat-logo.png" alt="Lamat logo" width="44" height="44"><span class="bn">LAMAT</span></a><div class="prod"><b>Wine Lab</b><span>Inside the model</span></div><a href="distill.html" style="margin-left:auto">← Distillation</a><button id="theme" class="themebtn">theme</button></header>
+<div id="tabsv"><button class="b on" id="tab3" aria-pressed="true">Model map</button><button class="b" id="tabw" aria-pressed="false">Words → numbers → words</button></div>
+<div id="journey" hidden>
+  <p><label>Tasting note <select id="jnote"></select></label> <span class="note">The numbers are the trained model's own.</span></p>
+  <div id="cards">Loading…</div>
+</div>
+<div id="app">
+  <div id="side">
+    <div id="chapnav"><button class="b" id="prev" aria-label="Previous step">‹</button><b id="count"></b><button class="b pri" id="next" aria-label="Next step">Next ›</button></div>
+    <div id="text" aria-live="polite">Loading…</div>
+  </div>
+  <div id="stage">
+    <canvas id="cv" role="img" aria-label="Map of the model's vectors, matrices and operations, from the word table at the top to the two answer heads at the bottom"></canvas>
+    <div class="over" id="top">
+      <select id="model" aria-label="Model"></select>
+      <select id="note" aria-label="Tasting note"></select>
+      <label>Layer <select id="layer"></select></label>
+      <label>Attention head <select id="head"></select></label>
+    </div>
+    <div class="over" id="info"><span class="key">matrix arithmetic</span><span class="key fnk">function</span>Drag to move · scroll or pinch to zoom · point to read</div>
+    <div class="over" id="views"><button class="b" id="zin" aria-label="Zoom in">+</button><button class="b" id="zout" aria-label="Zoom out">−</button><button class="b" id="fit">Whole model</button></div>
+    <div id="tip"></div>
+  </div>
+</div>
+<script src="model3d.js"></script>
+<script src="follow.js"></script>
+</body>
+</html>

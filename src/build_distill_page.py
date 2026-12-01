@@ -31,6 +31,80 @@ EXAMPLES = [
 ]
 
 
+PATCH, DIMS = 16, 16      # how much of each matrix / vector the page shows (a tiny corner, not the weights)
+
+
+def patch(w, rows=PATCH, cols=PATCH):
+    return [r(row, 3) for row in w.detach()[:rows, :cols]]
+
+
+def has_math(model):
+    """The matrix walk-through knows BERT / RoBERTa style bodies (roberta-base, MiniLM)."""
+    e = model.encoder
+    return hasattr(e, "encoder") and hasattr(e.encoder, "layer") and hasattr(e.encoder.layer[0].attention, "self") \
+        and hasattr(e.encoder.layer[0].attention.self, "query")
+
+
+def matrices(model):
+    emb, layer = model.encoder.embeddings, model.encoder.encoder.layer[0]
+    att = layer.attention.self
+    items = [("word", "Word table", emb.word_embeddings.weight), ("pos", "Position table", emb.position_embeddings.weight),
+             ("wq", "W_Q", att.query.weight.T), ("wk", "W_K", att.key.weight.T), ("wv", "W_V", att.value.weight.T),
+             ("wo", "W_O", layer.attention.output.dense.weight.T), ("w1", "W_1", layer.intermediate.dense.weight.T),
+             ("w2", "W_2", layer.output.dense.weight.T), ("hb", "Head A", model.binary_head.weight.T),
+             ("hg", "Head B", model.group_head.weight.T)]
+    return {k: dict(name=n, rows=w.shape[0], cols=w.shape[1], patch=patch(w)) for k, n, w in items}
+
+
+def bpe_steps(tok, text):
+    """Replay the byte-pair merges for each word, and check the result against the real tokenizer."""
+    if not hasattr(tok, "byte_encoder") or not hasattr(tok, "bpe_ranks"):
+        return None
+    import re as _re
+    words, out = _re.findall(r" ?[A-Za-z]+| ?[0-9]+| ?[^\sA-Za-z0-9]+", text), []
+    for w in words:
+        parts = [tok.byte_encoder[b] for b in w.encode("utf-8")]
+        steps = [list(parts)]
+        while len(parts) > 1:
+            pairs = [(tok.bpe_ranks.get((a, b), 10 ** 9), i) for i, (a, b) in enumerate(zip(parts, parts[1:]))]
+            rank, i = min(pairs)
+            if rank == 10 ** 9:
+                break
+            a, b = parts[i], parts[i + 1]
+            merged, j = [], 0
+            while j < len(parts):
+                if j < len(parts) - 1 and parts[j] == a and parts[j + 1] == b:
+                    merged.append(a + b); j += 2
+                else:
+                    merged.append(parts[j]); j += 1
+            parts = merged
+            steps.append(list(parts))
+        out.append(dict(word=w, steps=[[x.replace("\u0120", "\u2423") for x in st] for st in steps]))
+    got = [tok.convert_tokens_to_ids(x.replace("\u2423", "\u0120")) for o in out for x in o["steps"][-1]]
+    assert got == tok(text, add_special_tokens=False)["input_ids"], "merge replay differs from the tokenizer: " + text
+    return out
+
+
+def walk(model, e, hidden):
+    """The actual numbers for one note: lookup, one attention head of layer 1, average."""
+    ids = e["input_ids"]
+    emb, layer = model.encoder.embeddings, model.encoder.encoder.layer[0]
+    att = layer.attention.self
+    with torch.no_grad():
+        x = emb(input_ids=ids)                                  # word + position (+ type), then normalised
+        word = emb.word_embeddings(ids)[0]
+        d_head = att.attention_head_size
+        q, k, v = (f(x)[0, :, :d_head] for f in (att.query, att.key, att.value))
+        scores = q @ k.T / d_head ** 0.5
+        weights = torch.softmax(scores, -1)
+        z = weights @ v
+        library = att(x)[0][0, :, :d_head]
+    assert torch.allclose(z, library, atol=1e-4), "hand-computed attention differs from the library"
+    cut = lambda m: [r(row[:DIMS], 3) for row in m]
+    return dict(word=cut(word), x=cut(x[0]), q=cut(q), k=cut(k), v=cut(v), z=cut(z), d_head=d_head,
+                attention=[r(row, 3) for row in weights], out=cut(hidden[0]), summary=r(hidden[0].mean(0)[:DIMS], 3))
+
+
 class Student(nn.Module):                                   # same layout as the notebook
     def __init__(self, source, n_binary, n_group):
         super().__init__()
@@ -110,6 +184,7 @@ def main():
     ap.add_argument("--pack", help="wset_distill_pack.parquet, to measure scores")
     ap.add_argument("--note", default="", help="one line shown under the model's name")
     ap.add_argument("--default", action="store_true")
+    ap.add_argument("--keep-scores", action="store_true", help="same checkpoint, rebuilt without --pack: keep its measured scores")
     a = ap.parse_args()
     if not a.id.replace("-", "").replace("_", "").isalnum() or a.id == "models":
         ap.error("--id: letters, digits, - and _ only (not 'models')")
@@ -125,6 +200,10 @@ def main():
     model.eval()
     tok = AutoTokenizer.from_pretrained(source)
 
+    merger = None                                            # the plain tokenizer exposes its merge list
+    if has_math(model) and model.encoder.config.model_type == "roberta":
+        from transformers import RobertaTokenizer
+        merger = RobertaTokenizer.from_pretrained(source)
     thresholds = np.asarray(ck["thresholds"], float)
     weights, bias = model.binary_head.weight.detach(), model.binary_head.bias.detach()
     examples = []
@@ -146,10 +225,19 @@ def main():
             levels={q: r(torch.softmax(lg[0, s:e_], -1)) for q, (s, e_) in slices.items()},
             shares={str(j): r(share[:, j], 3) for j in shown},
         ))
+        if has_math(model):
+            note = hidden[0].mean(0)
+            calc = {}
+            for j in shown:                                     # one output of head A, as a dot product
+                products = note * weights[j]
+                calc[str(j)] = dict(w=r(weights[j][:DIMS], 4), rest=float(products[DIMS:].sum()), bias=float(bias[j]),
+                                    logit=float(lb[0, j]), norm2=float((note * note).sum()))
+            examples[-1].update(bpe=bpe_steps(merger, text) if merger else None, walk=walk(model, e, hidden), calc=calc)
 
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / f"{a.id}.json").write_text(json.dumps(dict(
-        binary=schema["binary"], thresholds=r(thresholds), groups=groups, examples=examples), separators=(",", ":")))
+        binary=schema["binary"], thresholds=r(thresholds), groups=groups, examples=examples,
+        matrices=matrices(model) if has_math(model) else None), separators=(",", ":")))
 
     index = OUT / "models.json"
     reg = json.loads(index.read_text()) if index.exists() else {"default": None, "models": []}
@@ -162,6 +250,9 @@ def main():
                  n_level_questions=len(groups), n_level_outputs=ends[-1], scores=None, baseline=None)
     if a.pack:
         entry["scores"], entry["baseline"] = evaluate(model, tok, ck["max_len"], a.pack, schema, slices)
+    old = next((m for m in reg["models"] if m["id"] == a.id), None)
+    if a.keep_scores and not a.pack and old:
+        entry["scores"], entry["baseline"] = old["scores"], old["baseline"]
     reg["models"] = [m for m in reg["models"] if m["id"] != a.id] + [entry]
     if a.default or not reg["default"]:
         reg["default"] = a.id

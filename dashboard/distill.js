@@ -6,22 +6,17 @@ const pct = v => Math.round(v * 100) + "%";
 const words = s => s.replace(/_/g, " ");
 
 const STEPS = [
-  ["The wine", "A base wine, usually light and sharp. Its quality limits what the spirit can be.",
-   "Critics' tasting notes, and Jev's answers to 231 questions about each. The student can only be as good as these answers."],
-  ["Heat", "Gentle, steady heat. Too fierce and the pot boils over, carrying unwanted things across.",
-   "Training. The student answers, is told how far it is from Jev, and its numbers are nudged. The step size (learning rate) is the flame."],
-  ["Vapour", "Alcohol boils at about 78 °C and water at 100 °C, so the vapour is richer in alcohol than the wine.",
-   "Jev's probabilities (\"70% vanilla\"), called soft labels. They carry how sure the teacher was, not only yes or no."],
-  ["Condenser", "Cooling turns the vapour back into a much smaller volume of liquid.",
-   "What was learned settles into the student's weights: a model small enough to run on an ordinary computer."],
-  ["The cuts", "The distiller discards the first (heads) and last (tails) fractions and keeps the heart.",
-   "Thresholds. A descriptor is kept only if its probability passes a cut-off. Set it low and noise comes through; high and real aromas are lost."],
-  ["Cask and tasting", "Maturation, then tasting before release. Some is lost to evaporation: the angels' share.",
-   "Testing on wineries never seen in training. What the student fails to copy from the teacher is our angels' share."],
+  ["Grapes", "The raw material, picked and brought in.", "A tasting note: plain text. Nothing has been understood yet.", "m-tok"],
+  ["Crushing", "Berries are broken into juice, skins and pips: smaller parts that can be worked.", "Tokenising: words are broken into pieces from a fixed list, and each piece gets a number.", "m-tok"],
+  ["The vat", "Fermentation turns sugary juice into something with alcohol, which a still can work with.", "Embedding: each token number becomes a vector of numbers, which matrices can work with.", "m-vec"],
+  ["Column and plates", "In a column still, vapour is refined again on each plate it passes.", "Layers: each one multiplies the vectors by weight matrices, so every token takes in more of its context.", "m-mat"],
+  ["The cuts", "The distiller decides what to keep.", "The two output heads turn one summary vector into probabilities; thresholds decide which descriptors to keep.", "headcalc"],
+  ["Small bottle", "The result is far smaller than what went in, and easier to carry. Some is lost: the angels' share.", "Distillation: a small student is trained to copy the teacher's answers. What it fails to copy is lost.", "m-dist"],
 ];
 function step(i) {
   $("stepA").textContent = STEPS[i][1];
   $("stepB").textContent = STEPS[i][2];
+  $("stepgo").href = "#" + STEPS[i][3];
   document.querySelectorAll("#still g[data-s]").forEach(g => g.classList.toggle("on", +g.dataset.s === i));
   [...$("stepbtns").children].forEach((b, j) => { b.classList.toggle("on", i === j); b.setAttribute("aria-pressed", i === j); });
 }
@@ -93,7 +88,7 @@ function example(i) {
   EX = i; PICK = null;
   chips($("expick"), D.examples.map(e => e.title), EX, example);
   $("notetext").textContent = "“" + D.examples[EX].text + "”";
-  descriptors(); tokens(); levels();
+  descriptors(); tokens(); levels(); drawMath();
 }
 
 async function model(i) {
